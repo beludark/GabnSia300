@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>300 jours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200;400;500;600;700;900&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#0e1224;
+    --moonglow:rgba(230,214,168,.28);
+    --hanji:#e9dcbc;
+    --hanji-edge:#d6c497;
+    --ink:#2b2013;
+    --ink-soft:rgba(43,32,19,.58);
+    --red:#b1382c;
+    --indigo:#2a4a6b;
+    --gold:#b7924f;
+    --shadow:rgba(0,0,0,.55);
+    --font-display:'Noto Serif KR', serif;
+    --font-body:'Noto Serif KR', serif;
+    --font-ui:'Noto Sans KR', sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; min-height:100%; background:var(--night); }
+  body{ position:relative; overflow-x:hidden; font-family:var(--font-body); }
+  body::before{
+    content:'';
+    position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.8;
+    background-image:
+      radial-gradient(1.4px 1.4px at 10% 20%, rgba(255,255,255,.55), transparent 60%),
+      radial-gradient(1.1px 1.1px at 80% 12%, rgba(255,255,255,.35), transparent 60%),
+      radial-gradient(1.1px 1.1px at 62% 72%, rgba(255,255,255,.3), transparent 60%),
+      radial-gradient(1.4px 1.4px at 32% 82%, rgba(255,255,255,.45), transparent 60%),
+      radial-gradient(1.1px 1.1px at 92% 58%, rgba(255,255,255,.25), transparent 60%),
+      radial-gradient(1.1px 1.1px at 46% 40%, rgba(255,255,255,.3), transparent 60%);
+    background-repeat:repeat;
+    background-size:380px 380px;
+  }
+  .stage{
+    position:relative; z-index:1;
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:20px; padding:56px 16px 36px;
+  }
+  .book-shell{ position:relative; }
+  .moon{
+    position:absolute; top:-64px; left:50%; transform:translateX(-50%);
+    width:120px; height:120px; border-radius:50%; z-index:0;
+    background:radial-gradient(circle at 35% 35%, #fbf3d9, #e6d6a8 60%, #c7b077 100%);
+    box-shadow:0 0 60px 16px var(--moonglow), 0 0 130px 40px rgba(230,214,168,.14);
+  }
+  .book{
+    position:relative; z-index:1;
+    width:min(90vw, 440px);
+    aspect-ratio:3/4.3;
+    perspective:1800px;
+  }
+  .book::after{
+    content:'';
+    position:absolute; right:-4px; top:6px; bottom:6px; width:8px;
+    background:repeating-linear-gradient(to bottom, var(--hanji-edge) 0 2px, var(--hanji) 2px 4px);
+    border-radius:0 3px 3px 0;
+    box-shadow:2px 0 8px var(--shadow);
+    z-index:0;
+  }
+  .page{
+    position:absolute; inset:0;
+    background:var(--hanji);
+    border-radius:2px 8px 8px 2px;
+    box-shadow:0 25px 60px var(--shadow), inset 0 0 0 1px rgba(0,0,0,.05);
+    backface-visibility:hidden;
+    transform-origin:left center;
+    transform:rotateY(0deg);
+    transition:none;
+    overflow:hidden;
+  }
+  .page::before{
+    content:'';
+    position:absolute; inset:0; pointer-events:none;
+    background-image:
+      radial-gradient(1px 1px at 15% 25%, rgba(80,58,26,.22), transparent 60%),
+      radial-gradient(1px 1px at 70% 10%, rgba(80,58,26,.16), transparent 60%),
+      radial-gradient(1px 1px at 40% 60%, rgba(80,58,26,.2), transparent 60%),
+      radial-gradient(1px 1px at 85% 75%, rgba(80,58,26,.14), transparent 60%),
+      radial-gradient(1px 1px at 25% 85%, rgba(80,58,26,.16), transparent 60%),
+      radial-gradient(1px 1px at 55% 45%, rgba(80,58,26,.14), transparent 60%);
+    background-repeat:repeat; background-size:140px 140px;
+    mix-blend-mode:multiply; opacity:.55;
+  }
+  .page::after{
+    content:'';
+    position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(to right, rgba(0,0,0,.2), transparent 14%);
+  }
+  .page-inner{
+    position:relative; height:100%;
+    padding:clamp(28px,7%,44px) clamp(24px,7%,38px) clamp(30px,7%,42px);
+    display:flex; flex-direction:column;
+    color:var(--ink);
+  }
+  .eyebrow{
+    font-family:var(--font-ui); font-size:.7rem; letter-spacing:.16em;
+    text-transform:uppercase; color:var(--red); font-weight:600;
+  }
+  .chapter-title{
+    font-family:var(--font-display); font-weight:600;
+    font-size:clamp(1.6rem,6vw,2.15rem);
+    margin:8px 0 14px; line-height:1.2; color:var(--ink);
+  }
+  .prompt{
+    font-family:var(--font-display); font-style:italic; font-weight:400;
+    font-size:.95rem; color:var(--indigo); margin:0 0 18px; line-height:1.5;
+  }
+  .days-note{
+    font-family:var(--font-display); font-style:italic; font-weight:400;
+    font-size:.95rem; color:var(--ink-soft); margin:0 0 18px; line-height:1.5;
+  }
+  .rule{ width:38px; height:1px; background:var(--gold); opacity:.7; margin-bottom:18px; }
+  .placeholder-text{
+    font-size:.97rem; line-height:1.75; color:var(--ink);
+    font-style:italic; flex:1; white-space:pre-line;
+    overflow-y:auto; min-height:0; -webkit-overflow-scrolling:touch;
+    padding-right:4px;
+  }
+  .placeholder-text::-webkit-scrollbar{ width:4px; }
+  .placeholder-text::-webkit-scrollbar-thumb{ background:rgba(43,32,19,.25); border-radius:2px; }
+  .page-btns{ display:flex; justify-content:space-between; margin-top:auto; padding-top:14px; }
+  .page-btn{
+    background:none; border:1px solid rgba(178,56,44,.4); color:var(--red);
+    font-family:var(--font-ui); font-size:.8rem; padding:7px 15px;
+    border-radius:3px; cursor:pointer; letter-spacing:.03em;
+    transition:background .2s, border-color .2s;
+  }
+  .page-btn:hover:not(:disabled){ background:rgba(178,56,44,.1); border-color:var(--red); }
+  .page-btn:disabled{ opacity:.2; cursor:default; }
+  .page-btn:focus-visible{ outline:2px solid var(--red); outline-offset:2px; }
+  .page-num{
+    align-self:center; margin-top:10px; font-family:var(--font-ui);
+    font-size:.68rem; letter-spacing:.1em; color:var(--ink-soft); text-transform:uppercase;
+  }
+  .cover{ align-items:center; text-align:center; justify-content:center; }
+  .mini-moon{
+    width:30px; height:30px; border-radius:50%; margin:0 auto 14px;
+    background:radial-gradient(circle at 35% 35%, #fbf3d9, #e2cf9c 65%, #c2ab74 100%);
+    box-shadow:0 0 18px 4px rgba(226,207,156,.4);
+  }
+  .cover-number{
+    font-family:var(--font-display); font-weight:900; color:var(--red);
+    font-size:clamp(4.2rem,21vw,6.2rem); line-height:1;
+  }
+  .cover-word{
+    font-family:var(--font-display); font-style:italic; font-weight:400; color:var(--ink);
+    font-size:clamp(1.5rem,6.5vw,2rem); margin-top:-4px;
+  }
+  .saekdong{ display:flex; justify-content:center; gap:5px; margin:20px 0 4px; }
+  .saekdong span{ width:20px; height:5px; border-radius:1px; display:block; }
+  .saekdong span:nth-child(1){ background:#b1382c; }
+  .saekdong span:nth-child(2){ background:#cf9f3f; }
+  .saekdong span:nth-child(3){ background:#3d6b4a; }
+  .saekdong span:nth-child(4){ background:#2a4a6b; }
+  .saekdong span:nth-child(5){ background:#2b2013; }
+  .cover-sub{ margin-top:18px; font-size:1rem; color:var(--ink-soft); }
+  .cover-date{
+    font-size:.78rem; letter-spacing:.08em; color:var(--gold); margin-top:6px;
+    font-family:var(--font-ui); text-transform:uppercase;
+  }
+  .cover-cta{ margin-top:28px; }
+  .count-highlight{
+    display:flex; flex-direction:column; align-items:center;
+    margin:6px 0 20px; padding:16px 0;
+    border-top:1px solid rgba(43,32,19,.15); border-bottom:1px solid rgba(43,32,19,.15);
+  }
+  .count-number{
+    font-family:var(--font-display); font-weight:900; color:var(--red);
+    font-size:clamp(2.4rem,10vw,3.1rem); line-height:1;
+  }
+  .count-label{
+    font-family:var(--font-ui); font-size:.7rem; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ink-soft); margin-top:6px; text-align:center;
+  }
+  .signature-row{ display:flex; align-items:flex-end; justify-content:space-between; margin-top:14px; }
+  .signature{ font-family:var(--font-display); font-style:italic; color:var(--ink); font-size:1.1rem; margin:0; }
+  .seal{
+    width:34px; height:34px; background:var(--red); border-radius:3px;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 2px 6px rgba(0,0,0,.35); flex:none; cursor:pointer;
+    animation:sealPulse 2.4s ease-in-out infinite;
+  }
+  .seal:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; }
+  @keyframes sealPulse{
+    0%,100%{ transform:rotate(-4deg) scale(1); }
+    50%{ transform:rotate(-4deg) scale(1.1); }
+  }
+  .seal-mark{ color:var(--hanji); font-size:1rem; }
+  .love-overlay{
+    position:fixed; inset:0; z-index:50; overflow:hidden;
+    opacity:0; pointer-events:none;
+    transition:opacity .4s ease;
+    background:radial-gradient(circle at 50% 50%, rgba(178,56,44,.35), rgba(14,18,36,.9) 72%);
+  }
+  .love-overlay.active{ opacity:1; pointer-events:auto; }
+  .love-word{
+    position:absolute; font-family:var(--font-display); font-weight:700;
+    color:var(--hanji); text-shadow:0 2px 14px rgba(0,0,0,.5);
+    opacity:0; white-space:nowrap;
+    animation:loveWordIn .55s ease forwards;
+  }
+  @keyframes loveWordIn{
+    from{ opacity:0; transform:translate(-50%,-50%) translateY(10px) scale(.4) rotate(var(--rot)); }
+    to{ opacity:1; transform:translate(-50%,-50%) translateY(0) scale(1) rotate(var(--rot)); }
+  }
+  .love-hint{
+    position:absolute; bottom:6%; left:50%; transform:translateX(-50%);
+    font-family:var(--font-ui); font-size:.72rem; letter-spacing:.08em;
+    color:rgba(230,214,168,.7); text-transform:uppercase;
+  }
+  .nav-row{ display:flex; align-items:center; gap:14px; }
+  .nav-btn{
+    background:rgba(255,255,255,.04); border:1px solid rgba(230,214,168,.3); color:var(--gold);
+    width:40px; height:40px; border-radius:50%; font-size:1.1rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:background .2s;
+  }
+  .nav-btn:hover:not(:disabled){ background:rgba(230,214,168,.15); }
+  .nav-btn:disabled{ opacity:.25; cursor:default; }
+  .nav-btn:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  .progress-track{ width:160px; height:3px; background:rgba(255,255,255,.08); border-radius:2px; overflow:hidden; }
+  .progress-fill{ height:100%; background:var(--red); width:0%; transition:width .5s ease; }
+  .hint{
+    font-family:var(--font-ui); font-size:.72rem; letter-spacing:.06em;
+    color:rgba(230,214,168,.55); text-transform:uppercase;
+  }
+  .lang-toggle{
+    position:fixed; top:16px; right:16px; z-index:60;
+    background:rgba(255,255,255,.06); border:1px solid rgba(230,214,168,.35);
+    color:var(--gold); border-radius:20px; padding:8px 14px;
+    font-family:var(--font-ui); font-size:.75rem; letter-spacing:.03em;
+    cursor:pointer; display:flex; gap:6px; align-items:center;
+  }
+  .lang-toggle:hover{ background:rgba(230,214,168,.12); }
+  .lang-toggle:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  .lang-toggle .lang-sep{ opacity:.4; }
+  .lang-toggle .lang-part{ opacity:.45; }
+  .lang-toggle .lang-part.active{ opacity:1; font-weight:600; }
+</style>
+</head>
+<body>
+  <button class="lang-toggle" id="langToggle" onclick="toggleLang()" aria-label="Changer de langue"></button>
+  <div class="stage">
+    <div class="book-shell">
+      <div class="moon"></div>
+      <div class="book" id="book">
+        <div class="page" id="pageA"></div>
+        <div class="page" id="pageB"></div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn" id="prevBtn" aria-label="Page précédente" onclick="goPrev()">‹</button>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <button class="nav-btn" id="nextBtn" aria-label="Page suivante" onclick="goNext()">›</button>
+    </div>
+    <span class="hint" id="hintText">glisse, clique ou utilise les flèches du clavier</span>
+  </div>
+
+  <div class="love-overlay" id="loveOverlay">
+    <span class="love-hint" id="loveHintText">touche l&rsquo;écran pour refermer</span>
+  </div>
+
+<script>
+  /* ============================================================
+     COMMENT PERSONNALISER CE LIVRE :
+     - Remplace les "placeholder" (et leur équivalent "placeholderKr")
+       par tes propres mots.
+     - Les "prompt"/"promptKr" sont des phrases-guides en italique,
+       à garder, modifier ou supprimer.
+     - Sur la couverture, remplace [Prénom] / [이름] et la date si besoin.
+     - Le compte à rebours de la dernière page (variable TARGET_DATE
+       ci-dessous) se recalcule automatiquement à chaque ouverture
+       du livre : pas besoin d'y toucher.
+     - Un bouton en haut à droite bascule instantanément tout le
+       contenu entre français et coréen (dictionnaire UI_TEXT et
+       champs "...Kr" ci-dessous).
+     ============================================================ */
+
+  let lang = 'fr';
+
+  const UI_TEXT = {
+    fr: {
+      prev:'‹ Précédent', next:'Suivant ›', open:'Ouvrir ›',
+      hint:'glisse, clique ou utilise les flèches du clavier',
+      loveHint:'touche l\u2019écran pour refermer',
+      ariaPrev:'Page précédente', ariaNext:'Page suivante',
+      ariaLangToggle:'Changer de langue', ariaSeal:'Voir un message d\u2019amour'
+    },
+    kr: {
+      prev:'‹ 이전', next:'다음 ›', open:'열기 ›',
+      hint:'쓸어넘기거나 클릭하거나, 키보드 방향키도 돼',
+      loveHint:'화면을 누르면 닫혀',
+      ariaPrev:'이전 페이지', ariaNext:'다음 페이지',
+      ariaLangToggle:'언어 바꾸기', ariaSeal:'사랑 메시지 보기'
+    }
+  };
+
+  const TARGET_DATE = '2026-10-29'; // date de vos retrouvailles
+  const START_DATE = '2025-10-17'; // le jour où tout a commencé
+
+  const pages = [
+    { kind:'cover' },
+    {
+      kind:'chapter',
+      eyebrow:'Avant de commencer',
+      eyebrowKr:'시작하기 전에',
+      title:'Ouverture',
+      titleKr:'시작하며',
+      prompt:'Pourquoi tu écris ce livre, ce que ces 300 jours représentent pour toi.',
+      promptKr:'왜 이 책을 쓰는지, 이 300일이 너에게 어떤 의미인지.',
+      placeholder:'Je t\u2019ai préparé cette surprise car je sais d\u2019avance que tu auras oublié qu\u2019aujourd\u2019hui est notre date.\n\nJ\u2019écris ce petit livre pour maintenir la flamme qui anime notre couple. Nous avons connu des hauts et des bas, mais nous sommes toujours ensemble, prêts à combattre les obstacles qui s\u2019opposeront à nous. Ces 300 jours témoignent de la robustesse de notre couple. Malgré que nous ayons entamé une relation à distance assez tôt dans notre couple, nous sommes toujours présents l\u2019un pour l\u2019autre. Cela représente pour moi le début d\u2019une longue histoire, que j\u2019espère remplir avec beaucoup de bonheur, aventure et succès.',
+      placeholderKr:'오늘이 우리 기념일이라는 걸 네가 깜빡할 거라는 걸 미리 알고 있었기 때문에 이 깜짝 선물을 준비했어.\n\n나는 우리 커플을 불태우는 이 불꽃을 지키기 위해 이 작은 책을 쓰고 있어. 우리는 오르막과 내리막을 겪었지만, 우리에게 닥칠 어떤 장애물과도 맞서 싸울 준비가 된 채 여전히 함께하고 있어. 이 300일은 우리 관계가 얼마나 단단한지를 보여줘. 우리가 사귄 지 얼마 안 되어 원거리 연애를 시작했음에도 불구하고, 우리는 여전히 서로에게 늘 함께해. 나에게 이건 앞으로 행복과 모험, 성공으로 가득 채우고 싶은 긴 이야기의 시작을 의미해.'
+    },
+    {
+      kind:'chapter',
+      eyebrow:'Chapitre I',
+      eyebrowKr:'첫 번째 이야기',
+      title:'Ce qui me manque de toi',
+      titleKr:'네가 그리운 것들',
+      prompt:'Sois précis : une odeur, un bruit, un geste — pas seulement « tu me manques ».',
+      promptKr:'구체적으로 써봐: 냄새, 소리, 몸짓 하나까지 — 그냥 "보고 싶어"가 아니라.',
+      placeholder:'Comment exprimer ce qui me manque chez toi, alors que c\u2019est toi qui me manque. Lorsque mon réveil sonnait et la première chose que je voyais était ton visage, toujours plongé dans ton sommeil, j\u2019essayais de ne pas te réveiller pour aller déjeuner en silence. Ce que je ne t\u2019ai jamais dis est que je ne restais pas beaucoup sur mon téléphone pour ne pas faire trop de lumière et de bruit alors la plupart des petits-déjeuners, je les ai passé à te regarder dormir. Quand je m\u2019apprêtais ensuite à partir mais que tu tenais absolument à te lever pour me prendre dans tes bras et me souhaiter une bonne journée, c\u2019est un sentiment que je regrette. Non pas car cela m\u2019a déplu, au contraire, je regrette de ne pas avoir saisi à quel point ce court instant de tendresse paraitrait précieux, ne pouvant être échangé contre aucune devise.\n\nJe pourrais également mentionner tous nos moments de tendresse, sous les draps, dans la rue, dans le métro ou encore le RER. Toutes nos escapades nocturnes dans la capitale de l\u2019amour ! Nos discussions qui ont duré des heures autour d\u2019un repas ! Notre complicité sans faille, cette fougue que je pouvais voir dans tes yeux.\nTout cela me manque, tu me manques ma chérie.',
+      placeholderKr:'네게서 그리운 걸 어떻게 표현해야 할까, 사실 그리운 건 너 자체인데. 알람이 울리고 눈을 뜨면 제일 먼저 보이는 게 여전히 잠에 빠져 있는 네 얼굴이었어. 나는 널 깨우지 않으려고 조용히 아침을 먹으러 가곤 했지. 한 번도 말한 적 없는 건, 너무 밝고 시끄럽게 하지 않으려고 휴대폰을 거의 안 봤다는 거야. 그래서 아침 시간의 대부분을 네가 자는 모습을 바라보며 보냈어. 그러다 내가 나가려고 하면 너는 꼭 일어나서 나를 안아주고 좋은 하루 보내라고 인사했지. 그건 지금 후회가 남는 순간이야. 그게 싫어서가 아니라, 오히려 그 반대로 — 그 짧은 다정함의 순간이 얼마나 소중한지, 그 어떤 돈으로도 살 수 없는 것이었는지 그때는 미처 깨닫지 못했던 게 후회돼.\n\n이불 속에서, 길거리에서, 지하철이나 RER 안에서 나눴던 우리의 다정한 순간들도 다 말할 수 있을 것 같아. 사랑의 수도에서 함께한 밤 나들이들! 식사하면서 몇 시간이고 이어졌던 우리 대화들! 한 치의 틈도 없던 우리의 케미, 네 눈 속에서 보이던 그 열정까지.\n이 모든 게 그리워, 네가 그리워 내 사랑.'
+    },
+    {
+      kind:'chapter',
+      eyebrow:'Chapitre II',
+      eyebrowKr:'두 번째 이야기',
+      title:'Les détails que je n\u2019oublie pas',
+      titleKr:'잊지 못하는 너의 모습들',
+      prompt:'Ce qu\u2019elle fait sans y penser, et que toi tu remarques toujours.',
+      promptKr:'그녀는 아무 생각 없이 하지만, 너는 항상 알아채는 것들.',
+      placeholder:'Le détail que je n\u2019oublie pas ? Ce serait sûrement toutes tes expressions du visage. Toutes ces réactions qui me rappellent à quel point tu rayonnes dans ma vie. Tu es comme une percée du soleil dans les nuages durant une tempête. Tu me fais oublier tous les problèmes qui existent sur cette planète et me montre à quel point être simple et spontanée rend heureux.\n\nUn autre détail que je ne peux pas oublier est ton rire. Ton rire résonne en moi, juste le fait de l\u2019entendre, est une dose naturelle d\u2019endorphine. J\u2019adore te voir sourire et rigoler avec moi, à mes blagues ou simplement quand tu te moques de moi -_-. Avec ce sourire et ce rire, parmi toutes les étoiles dans notre univers, tu es l\u2019étoile qui brille le plus.',
+      placeholderKr:'내가 잊지 못하는 디테일? 아마 네 모든 표정일 거야. 네가 내 인생에서 얼마나 빛나는 존재인지 다시 일깨워주는 그 모든 반응들. 넌 폭풍 속 구름 사이로 비치는 한 줄기 햇살 같아. 넌 이 세상에 존재하는 모든 문제를 잊게 만들고, 소박하고 꾸밈없는 게 얼마나 사람을 행복하게 하는지 보여줘.\n\n또 하나 잊을 수 없는 건 네 웃음소리야. 네 웃음소리는 내 안에서 울려 퍼져, 그냥 듣는 것만으로도 천연 엔도르핀이 되지. 네가 나랑 같이 웃고 미소 짓는 걸 보는 게 정말 좋아, 내 농담 때문이든 그냥 날 놀릴 때든 -_-. 그 미소와 그 웃음이 있는 한, 우리 우주의 수많은 별들 중에서 네가 가장 빛나는 별이야.'
+    },
+    {
+      kind:'chapter',
+      eyebrow:'Chapitre III',
+      eyebrowKr:'세 번째 이야기',
+      title:'Ce que tu as changé en moi',
+      titleKr:'네가 바꾼 나',
+      prompt:'Qui tu étais avant elle, qui tu es devenu depuis.',
+      promptKr:'그녀를 만나기 전의 너, 그리고 그 후의 너.',
+      placeholder:'Je ne peux pas nier le fait que ta présence a laissé une trace indélébile en moi. Tous nos moments de paix, de guerre, d\u2019amour ou de haine, m\u2019ont influencé d\u2019une manière ou d\u2019une autre. Dans tous les cas je t\u2019en remercie. Je ne vois plus ces moments de dispute comme quelque chose de négatif dans notre couple mais comme quelque chose de positif, qui est constructif. Il n\u2019y a pas de défaite, soit on gagne ensemble, soit on apprend ensemble.\n\nCar notre amour est imparfait, tout comme nous sommes des êtres imparfaits. Mais grâce à ces moments de faiblesse, nous pouvons nous relever pour être plus forts, je pense qu\u2019il n\u2019y a pas de paix sans guerre. Alors tous ces moments de chaos nous serviront à ne plus répéter les mêmes erreurs. Merci de m\u2019avoir changé et de me faire devenir plus mature, jour après jour.',
+      placeholderKr:'네 존재가 내 안에 지워지지 않는 흔적을 남겼다는 걸 부정할 수 없어. 평온했던 순간, 다퉜던 순간, 사랑했던 순간, 미워했던 순간 — 그 모든 게 어떤 식으로든 나를 변화시켰어. 어떤 경우든 너에게 고마워. 이제 나는 다툼의 순간들을 우리 관계의 부정적인 부분이 아니라, 오히려 긍정적이고 건설적인 것으로 봐. 패배란 없어, 함께 이기거나 함께 배우거나 둘 중 하나야.\n\n우리의 사랑은 완벽하지 않아, 우리가 불완전한 존재인 것처럼. 하지만 그 약해지는 순간들 덕분에 우리는 다시 일어나 더 강해질 수 있어. 전쟁 없는 평화는 없다고 생각해. 그러니 그 모든 혼란의 순간들이 같은 실수를 반복하지 않게 해주는 밑거름이 될 거야. 나를 변화시켜주고, 하루하루 더 성숙하게 만들어줘서 고마워.'
+    },
+    {
+      kind:'chapter',
+      eyebrow:'Chapitre IV',
+      eyebrowKr:'네 번째 이야기',
+      title:'Ce que je n\u2019avoue pas souvent',
+      titleKr:'잘 말하지 못했던 것들',
+      prompt:'Une peur, un doute, une vulnérabilité — le vrai compte plus que le parfait.',
+      promptKr:'두려움 하나, 의심 하나, 약한 모습 — 완벽함보다 진심이 중요해.',
+      placeholder:'En écrivant le titre de ce chapitre je pensais qu\u2019il y aurait des choses que je ne te dis pas souvent mais en réalité… je me rend compte que je te dis tout, et souvent. A quel point je t\u2019aime ? presque tous les jours. A quel point tu me manques ? Tous les jours ! Plus sérieusement, quelque chose que je te dis pas souvent c\u2019est que j\u2019adore tes yeux. Parfois j\u2019ai des moments d\u2019absence car je me perds dans ton regard, qui est tellement séduisant pour moi. Ton regard plus ton sourire combiné ? A eux seuls permettent de me refaire tomber amoureux. Tu es magnifique.',
+      placeholderKr:'이 챕터 제목을 쓰면서 너에게 자주 말하지 못하는 게 있을 거라고 생각했는데, 사실은… 거의 다 말하고 있고, 그것도 자주 말한다는 걸 깨달았어. 널 얼마나 사랑하냐고? 거의 매일. 네가 얼마나 그리우냐고? 매일! 좀 더 진지하게 말하자면, 자주 말하지 않는 게 있다면 그건 내가 네 눈을 정말 좋아한다는 거야. 가끔 네 눈빛에 빠져서 잠깐 멍해질 때가 있어, 그만큼 내게 매혹적이야. 네 눈빛과 미소가 함께면? 그것만으로도 나는 다시 너와 사랑에 빠져. 넌 정말 아름다워.'
+    },
+    {
+      kind:'chapter',
+      eyebrow:'Chapitre V',
+      eyebrowKr:'다섯 번째 이야기',
+      title:'Ce que j\u2019imagine pour nous',
+      titleKr:'우리가 함께할 날들',
+      prompt:'Pas une promesse vague : une scène précise, un lieu, un moment à venir.',
+      promptKr:'모호한 약속 말고: 구체적인 장면, 장소, 다가올 순간.',
+      placeholder:'Lorsque je pense à nous, à notre couple, je vois tellement de choses. Je nous imagine tout d\u2019abord partir à l\u2019aventure, découvrir les pays et les villes qui nous sont inconnus, partir à la découverte du monde ! Partager des moments rudimentaires en voyage tout comme des moments de luxe dans de beaux hôtels ! Voir les plus beaux paysages du monde ! (même si aucun paysage, aucun coucher de soleil ou aucune étoile ne pourra jamais battre ta beauté). Après tout ça, je nous imagine ensemble, chez nous, en train de jouer avec nos enfants. Loin des réseaux sociaux, loin d\u2019internet, coupé du monde, juste avec toi, ma femme, et mes enfants, en train de partager des moments que j\u2019ai toujours voulu avoir et que je n\u2019oublierai jamais. J\u2019ai hâte de pouvoir vivre ce genre d\u2019expérience à tes côtés.',
+      placeholderKr:'우리 커플을 생각할 때면 정말 많은 게 떠올라. 먼저 우리가 함께 모험을 떠나서, 우리가 모르는 나라와 도시들을 발견하고, 세상을 탐험하러 가는 모습을 상상해! 여행 중의 소박한 순간들도, 멋진 호텔에서의 럭셔리한 순간들도 함께 나누고! 세상에서 가장 아름다운 풍경들을 보고! (물론 그 어떤 풍경도, 어떤 노을도, 어떤 별도 네 아름다움을 이길 순 없겠지만). 그 후엔, 우리 집에서 아이들과 함께 노는 우리 둘의 모습을 상상해. SNS도 멀리하고, 인터넷도 멀리하고, 세상과 단절된 채, 그저 너, 내 아내, 그리고 우리 아이들과 함께, 내가 항상 갖고 싶었고 절대 잊지 못할 순간들을 나누는 거야. 네 곁에서 그런 경험을 할 날이 빨리 왔으면 좋겠어.'
+    },
+    {
+      kind:'chapter',
+      eyebrow:'Chapitre VI',
+      eyebrowKr:'여섯 번째 이야기',
+      title:'Pourquoi toi',
+      titleKr:'왜 너인지',
+      prompt:'Des raisons qui ne marcheraient pour personne d\u2019autre qu\u2019elle.',
+      promptKr:'다른 누구에게도 맞지 않을, 오직 그녀만의 이유들.',
+      placeholder:'Parce que je t\u2019aime. Je pense que tu es une personne en or. Tu es magnifique de l\u2019extérieur et encore plus à l\u2019intérieur. J\u2019aime ta façon de voir les choses, ton énergie, ta bonne humeur, tes blagues (qui sont parfois pas très drôles mais tu es mignonne donc ça va), ton sourire, tes yeux et ton corps, qui à mes yeux, représente l\u2019harmonie parfaite. Je remercie Cupidon, en sa qualité de très bon archer, d\u2019avoir su tirer sa flèche dans le cœur de la personne qui me complète, de la personne qui portera mon nom, ainsi que mes enfants.\n\nTu l\u2019auras compris, je pourrais en parler pendant des heures, écrire des dizaines de pages, mais ce ne sont que des mots, qui ne pourront jamais retranscrire pleinement tout ce que je ressens pour toi.',
+      placeholderKr:'널 사랑하니까. 넌 정말 마음이 예쁜 사람이라고 생각해. 겉모습도 아름답지만 속은 더 아름다워. 네가 세상을 바라보는 방식, 네 에너지, 밝은 기분, 네 농담들(가끔 별로 안 웃기긴 하지만 네가 귀여우니까 괜찮아), 네 미소, 네 눈, 그리고 내 눈엔 완벽한 조화 그 자체인 네 몸까지 다 좋아해. 큐피드가 활 솜씨가 참 좋아서, 나를 완성시켜줄 사람, 내 성을 물려받고 내 아이들의 엄마가 될 그 사람의 심장에 정확히 화살을 쐈다는 게 고마워.\n\n너도 눈치챘겠지만, 나는 몇 시간이고 이 얘기를 할 수 있고, 수십 페이지를 쓸 수도 있어. 하지만 이건 그저 말일 뿐이라, 내가 너에게 느끼는 모든 걸 온전히 담아낼 순 없을 거야.'
+    },
+    {
+      kind:'closing',
+      eyebrow:'Pour finir',
+      eyebrowKr:'마지막으로',
+      title:'29 octobre',
+      titleKr:'10월 29일',
+      placeholder:'Je t\u2019écris ce petit livre pour t\u2019aider à garder espoir et à tenir jusqu\u2019à nos retrouvailles. Prépare la ville de Séoul, ton roi est en chemin.',
+      placeholderKr:'이 작은 책을 쓰는 건 네가 희망을 잃지 않고, 우리가 다시 만나는 그날까지 버틸 수 있게 하기 위해서야. 서울을 준비해둬, 네 왕이 가는 중이니까.'
+    }
+  ];
+
+  const TOTAL = pages.length;
+  let currentIndex = 0;
+  let topIsA = true;
+  let animating = false;
+
+  const pageA = document.getElementById('pageA');
+  const pageB = document.getElementById('pageB');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const progressFill = document.getElementById('progressFill');
+  const bookEl = document.getElementById('book');
+
+  function daysUntilTarget(){
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const target = new Date(TARGET_DATE + 'T00:00:00');
+    return Math.round((target - startOfToday) / 86400000);
+  }
+
+  function daysSince(dateStr){
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const start = new Date(dateStr + 'T00:00:00');
+    // +1 so the start date itself counts as day 1 (17 oct = jour 1, 12 août = jour 300)
+    return Math.round((startOfToday - start) / 86400000) + 1;
+  }
+
+  function renderPageHTML(i){
+    const p = pages[i];
+    const t = UI_TEXT[lang];
+    if(p.kind === 'cover'){
+      if(lang === 'kr'){
+        return `<div class="page-inner cover">
+          <div class="mini-moon"></div>
+          <div class="cover-number">300</div>
+          <div class="cover-word">일</div>
+          <div class="saekdong"><span></span><span></span><span></span><span></span><span></span></div>
+          <p class="cover-sub"><strong>서현</strong>에게 쓰는 편지</p>
+          <p class="cover-date">2026년 8월 12일</p>
+          <button class="page-btn cover-cta" onclick="goNext()">${t.open}</button>
+        </div>`;
+      }
+      return `<div class="page-inner cover">
+        <div class="mini-moon"></div>
+        <div class="cover-number">300</div>
+        <div class="cover-word">jours</div>
+        <div class="saekdong"><span></span><span></span><span></span><span></span><span></span></div>
+        <p class="cover-sub">une lettre pour <strong>서현</strong></p>
+        <p class="cover-date">12 août 2026</p>
+        <button class="page-btn cover-cta" onclick="goNext()">${t.open}</button>
+      </div>`;
+    }
+    if(p.kind === 'closing'){
+      const d = daysUntilTarget();
+      const daysTogether = daysSince(START_DATE);
+      let countNumber, countLabel;
+      if(lang === 'kr'){
+        if(d > 0){ countNumber = d; countLabel = '재회까지 남은 날'; }
+        else if(d === 0){ countNumber = '♡'; countLabel = '오늘이야'; }
+        else { countNumber = '♡'; countLabel = '이제 네 곁에 있어'; }
+        return `<div class="page-inner chapter">
+          <span class="eyebrow">${p.eyebrowKr}</span>
+          <h2 class="chapter-title">${p.titleKr}</h2>
+          <p class="days-note">이 ${daysTogether}일이 우리를 여기까지 데려왔어.</p>
+          <div class="count-highlight">
+            <div class="count-number">${countNumber}</div>
+            <div class="count-label">${countLabel}</div>
+          </div>
+          <p class="placeholder-text">${p.placeholderKr}</p>
+          <div class="signature-row">
+            <p class="signature">— Gabriel</p>
+            <span class="seal" role="button" tabindex="0" aria-label="${t.ariaSeal}"
+                  onclick="showLoveOverlay()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showLoveOverlay();}">
+              <span class="seal-mark">♡</span>
+            </span>
+          </div>
+          <div class="page-btns">
+            <button class="page-btn" onclick="goPrev()">${t.prev}</button>
+            <span></span>
+          </div>
+          <span class="page-num">${i+1} / ${TOTAL}</span>
+        </div>`;
+      }
+      if(d > 1){ countNumber = d; countLabel = 'jours avant nos retrouvailles'; }
+      else if(d === 1){ countNumber = 1; countLabel = 'jour avant nos retrouvailles'; }
+      else if(d === 0){ countNumber = '♡'; countLabel = 'c\u2019est aujourd\u2019hui'; }
+      else { countNumber = '♡'; countLabel = 'je suis enfin avec toi'; }
+      return `<div class="page-inner chapter">
+        <span class="eyebrow">${p.eyebrow}</span>
+        <h2 class="chapter-title">${p.title}</h2>
+        <p class="days-note">Ces ${daysTogether} jours nous ont menés jusqu\u2019ici.</p>
+        <div class="count-highlight">
+          <div class="count-number">${countNumber}</div>
+          <div class="count-label">${countLabel}</div>
+        </div>
+        <p class="placeholder-text">${p.placeholder}</p>
+        <div class="signature-row">
+          <p class="signature">— Gabriel</p>
+          <span class="seal" role="button" tabindex="0" aria-label="${t.ariaSeal}"
+                onclick="showLoveOverlay()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();showLoveOverlay();}">
+            <span class="seal-mark">♡</span>
+          </span>
+        </div>
+        <div class="page-btns">
+          <button class="page-btn" onclick="goPrev()">${t.prev}</button>
+          <span></span>
+        </div>
+        <span class="page-num">${i+1} / ${TOTAL}</span>
+      </div>`;
+    }
+    if(lang === 'kr'){
+      return `<div class="page-inner chapter">
+        <span class="eyebrow">${p.eyebrowKr}</span>
+        <h2 class="chapter-title">${p.titleKr}</h2>
+        <div class="rule"></div>
+        <p class="placeholder-text">${p.placeholderKr}</p>
+        <div class="page-btns">
+          <button class="page-btn" ${i===0?'disabled':''} onclick="goPrev()">${t.prev}</button>
+          <button class="page-btn" onclick="goNext()">${t.next}</button>
+        </div>
+        <span class="page-num">${i+1} / ${TOTAL}</span>
+      </div>`;
+    }
+    return `<div class="page-inner chapter">
+      <span class="eyebrow">${p.eyebrow}</span>
+      <h2 class="chapter-title">${p.title}</h2>
+      <div class="rule"></div>
+      <p class="placeholder-text">${p.placeholder}</p>
+      <div class="page-btns">
+        <button class="page-btn" ${i===0?'disabled':''} onclick="goPrev()">${t.prev}</button>
+        <button class="page-btn" onclick="goNext()">${t.next}</button>
+      </div>
+      <span class="page-num">${i+1} / ${TOTAL}</span>
+    </div>`;
+  }
+
+  const langToggle = document.getElementById('langToggle');
+
+  function updateLangToggleUI(){
+    langToggle.innerHTML =
+      `<span class="lang-part ${lang==='fr'?'active':''}">FR</span>` +
+      `<span class="lang-sep">·</span>` +
+      `<span class="lang-part ${lang==='kr'?'active':''}">한글</span>`;
+    langToggle.setAttribute('aria-label', UI_TEXT[lang].ariaLangToggle);
+  }
+
+  function updateStaticTexts(){
+    const t = UI_TEXT[lang];
+    document.getElementById('hintText').textContent = t.hint;
+    document.getElementById('loveHintText').textContent = t.loveHint;
+    prevBtn.setAttribute('aria-label', t.ariaPrev);
+    nextBtn.setAttribute('aria-label', t.ariaNext);
+  }
+
+  function toggleLang(){
+    lang = lang === 'fr' ? 'kr' : 'fr';
+    updateLangToggleUI();
+    updateStaticTexts();
+    // Re-render only the page currently on top; the hidden page is always
+    // re-rendered fresh right before the next flip, so it picks up the
+    // new language automatically.
+    const top = topIsA ? pageA : pageB;
+    top.innerHTML = renderPageHTML(currentIndex);
+  }
+
+  function updateUI(){
+    prevBtn.disabled = currentIndex === 0 || animating;
+    nextBtn.disabled = currentIndex === TOTAL - 1 || animating;
+    progressFill.style.width = (currentIndex/(TOTAL-1)*100) + '%';
+  }
+
+  const REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const FLIP_EASE = 'cubic-bezier(.45,.05,.35,1)';
+  const FLIP_DURATION = 700;
+
+  function flip(dir){
+    if(animating) return;
+    const target = currentIndex + dir;
+    if(target < 0 || target > TOTAL - 1) return;
+    animating = true;
+
+    const curTop = topIsA ? pageA : pageB;
+    const other = topIsA ? pageB : pageA;
+
+    if(REDUCE_MOTION){
+      other.innerHTML = renderPageHTML(target);
+      other.style.transition = 'none';
+      other.style.transform = 'rotateY(0deg)';
+      other.style.opacity = '0';
+      other.style.zIndex = 3;
+      curTop.style.zIndex = 1;
+      updateUI();
+      requestAnimationFrame(() => {
+        other.style.transition = 'opacity .2s linear';
+        other.style.opacity = '1';
+      });
+      setTimeout(() => {
+        other.style.transition = 'none';
+        other.style.opacity = '1';
+        currentIndex = target;
+        topIsA = !topIsA;
+        animating = false;
+        updateUI();
+      }, 260);
+      return;
+    }
+
+    if(dir === 1){
+      // Forward: the current page lifts and turns away, revealing the next
+      // page (already lying flat underneath).
+      other.innerHTML = renderPageHTML(target);
+      other.style.transition = 'none';
+      other.style.transform = 'rotateY(0deg)';
+      other.style.zIndex = 1;
+
+      curTop.style.transition = 'none';
+      curTop.style.transform = 'rotateY(0deg)';
+      curTop.style.zIndex = 3;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          curTop.style.transition = `transform ${FLIP_DURATION}ms ${FLIP_EASE}`;
+          curTop.style.transform = 'rotateY(-165deg)';
+        });
+      });
+
+      updateUI();
+
+      setTimeout(() => {
+        curTop.style.transition = 'none';
+        curTop.style.transform = 'rotateY(0deg)';
+        curTop.style.zIndex = 1;
+        other.style.zIndex = 3;
+        currentIndex = target;
+        topIsA = !topIsA;
+        animating = false;
+        updateUI();
+      }, FLIP_DURATION);
+
+    } else {
+      // Backward: the previous page swings back in from the left,
+      // covering the current page, which simply stays put underneath.
+      other.innerHTML = renderPageHTML(target);
+      other.style.transition = 'none';
+      other.style.transform = 'rotateY(-165deg)';
+      other.style.zIndex = 3;
+
+      curTop.style.transition = 'none';
+      curTop.style.transform = 'rotateY(0deg)';
+      curTop.style.zIndex = 1;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          other.style.transition = `transform ${FLIP_DURATION}ms ${FLIP_EASE}`;
+          other.style.transform = 'rotateY(0deg)';
+        });
+      });
+
+      updateUI();
+
+      setTimeout(() => {
+        other.style.transition = 'none';
+        other.style.transform = 'rotateY(0deg)';
+        currentIndex = target;
+        topIsA = !topIsA;
+        animating = false;
+        updateUI();
+      }, FLIP_DURATION);
+    }
+  }
+
+  function goNext(){ flip(1); }
+  function goPrev(){ flip(-1); }
+
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'ArrowRight') goNext();
+    else if(e.key === 'ArrowLeft') goPrev();
+    else if(e.key === 'Escape') hideLoveOverlay();
+  });
+
+  const loveOverlay = document.getElementById('loveOverlay');
+  const LOVE_WORDS = ['Je t\u2019aime', '사랑해', 'Eu te amo', 'I love you'];
+  let loveHideTimer = null;
+
+  function shuffledIndices(n){
+    const arr = Array.from({ length: n }, (_, i) => i);
+    for(let i = arr.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function showLoveOverlay(){
+    loveOverlay.querySelectorAll('.love-word').forEach(el => el.remove());
+    const cols = 12, rows = 10;
+    const count = cols * rows;
+    const cellW = 100 / cols, cellH = 100 / rows;
+    const wordOrder = shuffledIndices(count); // scrambles which language lands where
+    for(let k = 0; k < count; k++){
+      const col = k % cols;
+      const row = Math.floor(k / cols);
+      const jitterX = (Math.random() - 0.5) * cellW * 0.7;
+      const jitterY = (Math.random() - 0.5) * cellH * 0.7;
+      const left = col * cellW + cellW / 2 + jitterX;
+      const top = row * cellH + cellH / 2 + jitterY;
+      const span = document.createElement('span');
+      span.className = 'love-word';
+      span.textContent = LOVE_WORDS[wordOrder[k] % LOVE_WORDS.length];
+      const rot = (Math.random() * 30 - 15).toFixed(1);
+      span.style.setProperty('--rot', rot + 'deg');
+      span.style.top = top + '%';
+      span.style.left = left + '%';
+      span.style.fontSize = (0.7 + Math.random() * 0.95) + 'rem';
+      span.style.animationDelay = (Math.random() * 0.9).toFixed(2) + 's';
+      loveOverlay.appendChild(span);
+    }
+    loveOverlay.classList.add('active');
+    clearTimeout(loveHideTimer);
+    loveHideTimer = setTimeout(hideLoveOverlay, 8000);
+  }
+
+  function hideLoveOverlay(){
+    loveOverlay.classList.remove('active');
+    clearTimeout(loveHideTimer);
+  }
+
+  loveOverlay.addEventListener('click', hideLoveOverlay);
+
+  let touchStartX = null;
+  bookEl.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0].clientX;
+  }, { passive:true });
+  bookEl.addEventListener('touchend', (e) => {
+    if(touchStartX === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if(Math.abs(dx) > 40){ dx < 0 ? goNext() : goPrev(); }
+    touchStartX = null;
+  }, { passive:true });
+
+  // Initial render
+  updateLangToggleUI();
+  updateStaticTexts();
+  pageA.innerHTML = renderPageHTML(0);
+  pageA.style.zIndex = 3;
+  pageA.style.transform = 'none';
+  if(TOTAL > 1){ pageB.innerHTML = renderPageHTML(1); }
+  pageB.style.zIndex = 1;
+  pageB.style.transform = 'none';
+  updateUI();
+</script>
+</body>
+</html>
